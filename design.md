@@ -7,8 +7,13 @@ tab opens just below the menu bar on the display with the pointer.
 
 The banner uses black (#000000), soft white (#F7F5FF) and a lavender
 focus glyph (#BAB3FF). The editor uses native system colors and an
-indigo save control (#5954BD). System Rounded gives the task a distinct
-voice at 15 points. The rest uses system typography and native controls.
+lavender editing surface with a stronger indigo accent (#5245A3) in
+light mode and pale lavender (#C7BDFF) in dark mode. System Rounded
+links the task editor and its heading to the 15-point banner text.
+
+The editor owns the center of the popover. Preview and Save sit in one
+row below it. A separate footer holds the reminder toggle. A More menu
+contains Clear and Quit.
 
 The task and focus glyph are centered as a group. Long text truncates
 in the banner and stays editable in the menu bar. The banner takes no
