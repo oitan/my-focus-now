@@ -3,15 +3,8 @@ import SwiftUI
 
 struct FocusMenu: View {
     @ObservedObject var controller: FocusController
-    @Environment(\.colorScheme) private var colorScheme
     @State private var draft = ""
     @FocusState private var editing: Bool
-
-    private var accent: Color {
-        colorScheme == .dark
-            ? Color(red: 0.78, green: 0.74, blue: 1)
-            : Color(red: 0.32, green: 0.27, blue: 0.64)
-    }
 
     private var canSave: Bool {
         let task = draft.split(whereSeparator: \.isWhitespace).joined(separator: " ")
@@ -34,7 +27,7 @@ struct FocusMenu: View {
 
                     Button("Save focus", action: save)
                         .buttonStyle(.borderedProminent)
-                        .tint(Color(red: 0.32, green: 0.27, blue: 0.64))
+                        .tint(.gray)
                         .disabled(!canSave)
                 }
             }
@@ -57,7 +50,7 @@ struct FocusMenu: View {
                 ))
                 .labelsHidden()
                 .toggleStyle(.switch)
-                .tint(accent)
+                .tint(.gray)
                 .controlSize(.small)
             }
             .padding(.horizontal, 20)
@@ -114,11 +107,11 @@ struct FocusMenu: View {
             .accessibilityLabel("Today’s focus task")
             .padding(14)
             .frame(minHeight: 78, alignment: .topLeading)
-            .background(accent.opacity(colorScheme == .dark ? 0.09 : 0.055),
+            .background(.primary.opacity(0.045),
                         in: RoundedRectangle(cornerRadius: 13))
             .overlay {
                 RoundedRectangle(cornerRadius: 13)
-                    .strokeBorder(editing ? accent.opacity(0.68) : .primary.opacity(0.12))
+                    .strokeBorder(.primary.opacity(editing ? 0.35 : 0.12))
                     .allowsHitTesting(false)
             }
     }

@@ -6,9 +6,8 @@ a single line of focus text. If no notched screen is connected, a rounded
 tab opens just below the menu bar on the display with the pointer.
 
 The banner uses black (#000000), soft white (#F7F5FF) and a lavender
-focus glyph (#BAB3FF). The editor uses native system colors and an
-lavender editing surface with a stronger indigo accent (#5245A3) in
-light mode and pale lavender (#C7BDFF) in dark mode. System Rounded
+focus glyph (#BAB3FF). The editor uses neutral system colors,
+a softly shaded editing surface, and grayscale controls. System Rounded
 links the task editor and its heading to the 15-point banner text.
 
 The editor owns the center of the popover. Preview and Save sit in one
