@@ -13,7 +13,7 @@ Requires macOS 14 or later and Xcode command-line tools.
 open "dist/My Focus Now.app"
 ```
 
-Click the scope icon in the menu bar, enter your active task, and choose
+Click the notch icon in the menu bar, enter your active task, and choose
 **Save focus**. Save a different task to replace it, or click **Mark done**
 to add it to the **Completed** list and open the slot for your next task.
 The active task persists across app restarts and midnight.

@@ -124,9 +124,9 @@ private struct BannerContent: View {
 
     private var taskLine: some View {
         HStack(spacing: 10) {
-            Image(systemName: "scope")
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(Color(red: 0.73, green: 0.70, blue: 1))
+            NotchIcon()
+                .fill(.white.opacity(0.8))
+                .frame(width: 15, height: 8)
                 .accessibilityHidden(true)
             Text(task)
                 .font(.system(size: 15, weight: .semibold, design: .rounded))

@@ -6,8 +6,11 @@ struct MyFocusNowApp: App {
     @NSApplicationDelegateAdaptor(FocusController.self) private var controller
 
     var body: some Scene {
-        MenuBarExtra("My Focus Now", systemImage: "scope") {
+        MenuBarExtra {
             FocusMenu(controller: controller)
+        } label: {
+            Image(nsImage: NotchIcon.menuBarImage)
+                .accessibilityLabel("My Focus Now")
         }
         .menuBarExtraStyle(.window)
     }
