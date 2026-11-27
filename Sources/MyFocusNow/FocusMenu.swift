@@ -46,11 +46,31 @@ struct FocusMenu: View {
 
             Divider()
 
-            DisclosureGroup("Completed", isExpanded: $showCompleted) {
-                completedTasks
+            VStack(spacing: 0) {
+                Button {
+                    showCompleted.toggle()
+                } label: {
+                    HStack {
+                        Image(systemName: showCompleted ? "chevron.down" : "chevron.right")
+                            .font(.system(size: 10, weight: .semibold))
+                            .frame(width: 10)
+                            .accessibilityHidden(true)
+                        Text("Completed")
+                        Spacer()
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 11)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(showCompleted ? "Expanded" : "Collapsed")
+
+                if showCompleted {
+                    completedTasks
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 11)
+                }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 11)
 
             Divider()
 
