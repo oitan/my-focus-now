@@ -1,9 +1,8 @@
 # Focus Notch
 
 A macOS menu bar app for the one task you want to finish today. Once a
-minute, a five-second banner appears beneath the notch on the display
-with your pointer. On a display without a notch, it appears just below
-the menu bar.
+minute, a five-second banner expands from the camera notch. If no notched display is connected,
+it opens just below the menu bar on the display with your pointer.
 
 ## Run
 
