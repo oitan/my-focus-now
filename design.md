@@ -1,6 +1,6 @@
 # Design
 
-Focus Notch surfaces one task in the same place once a minute. The alert
+My Focus Now surfaces one task in the same place once a minute. The alert
 uses a black stem aligned with the physical notch and expands down into
 a single line of focus text. If no notched screen is connected, a rounded
 tab opens just below the menu bar on the display with the pointer.
@@ -12,7 +12,8 @@ links the task editor and its heading to the 15-point banner text.
 
 The editor owns the center of the popover. Preview and Save sit in one
 row below it. A separate footer holds the reminder toggle. A More menu
-contains Clear and Quit.
+contains Clear and Quit. Mark done adds the active task to the local
+Completed list, accessible beneath the editor.
 
 The task and focus glyph are centered as a group. Long text truncates
 in the banner and stays editable in the menu bar. The banner takes no

@@ -4,11 +4,12 @@ import SwiftUI
 struct FocusMenu: View {
     @ObservedObject var controller: FocusController
     @State private var draft = ""
+    @State private var showCompleted = false
     @FocusState private var editing: Bool
 
     private var canSave: Bool {
-        let task = draft.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        return !task.isEmpty && String(task.prefix(120)) != controller.task
+        let task = FocusTasks.normalized(draft)
+        return !task.isEmpty && task != controller.task
     }
 
     var body: some View {
@@ -23,6 +24,13 @@ struct FocusMenu: View {
                     .disabled(controller.task.isEmpty)
                     .controlSize(.regular)
 
+                    Button("Mark done") {
+                        controller.markDone()
+                        if draft.isEmpty { editing = true }
+                    }
+                    .disabled(controller.task.isEmpty)
+                    .help("Complete the active task")
+
                     Spacer()
 
                     Button("Save focus", action: save)
@@ -34,6 +42,14 @@ struct FocusMenu: View {
             .padding(.horizontal, 20)
             .padding(.top, 20)
             .padding(.bottom, 17)
+
+            Divider()
+
+            DisclosureGroup("Completed", isExpanded: $showCompleted) {
+                completedTasks
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 11)
 
             Divider()
 
@@ -69,20 +85,20 @@ struct FocusMenu: View {
 
     private var header: some View {
         HStack {
-            Text("Today’s focus")
+            Text("My Focus Now")
                 .font(.system(size: 23, weight: .semibold, design: .rounded))
                 .tracking(-0.65)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             Menu {
-                Button("Clear today’s task", role: .destructive) {
+                Button("Clear active task", role: .destructive) {
                     controller.clear()
                     draft = ""
                     editing = true
                 }
                 .disabled(controller.task.isEmpty)
                 Divider()
-                Button("Quit Focus Notch") { NSApp.terminate(nil) }
+                Button("Quit My Focus Now") { NSApp.terminate(nil) }
                     .keyboardShortcut("q", modifiers: .command)
             } label: {
                 Image(systemName: "ellipsis.circle")
@@ -98,13 +114,13 @@ struct FocusMenu: View {
     }
 
     private var editor: some View {
-        TextField("What matters most today?", text: $draft, axis: .vertical)
+        TextField("What are you focusing on?", text: $draft, axis: .vertical)
             .textFieldStyle(.plain)
             .font(.system(size: 16, weight: .medium, design: .rounded))
             .lineSpacing(3)
             .lineLimit(2...4)
             .focused($editing)
-            .accessibilityLabel("Today’s focus task")
+            .accessibilityLabel("Active focus task")
             .padding(14)
             .frame(minHeight: 78, alignment: .topLeading)
             .background(.primary.opacity(0.045),
@@ -114,6 +130,36 @@ struct FocusMenu: View {
                     .strokeBorder(.primary.opacity(editing ? 0.35 : 0.12))
                     .allowsHitTesting(false)
             }
+    }
+
+    private var completedTasks: some View {
+        Group {
+            if controller.tasks.completed.isEmpty {
+                Text("No completed tasks yet.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 10) {
+                        ForEach(controller.tasks.completed) { item in
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(item.task)
+                                    .font(.system(size: 13, weight: .medium))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text(item.date.formatted(date: .abbreviated, time: .shortened))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                    .padding(.trailing, 8)
+                }
+                .frame(height: min(CGFloat(controller.tasks.completed.count) * 60, 168))
+            }
+        }
+        .padding(.top, 9)
     }
 
     private func save() {

@@ -4,9 +4,9 @@ cd "$(dirname "$0")/.."
 
 swift build -c release
 binary_dir=$(swift build -c release --show-bin-path)
-app="$PWD/dist/Focus Notch.app"
+app="$PWD/dist/My Focus Now.app"
 mkdir -p "$app/Contents/MacOS"
-install -m 755 "$binary_dir/FocusNotch" "$app/Contents/MacOS/FocusNotch"
+install -m 755 "$binary_dir/MyFocusNow" "$app/Contents/MacOS/MyFocusNow"
 
 cat > "$app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -16,9 +16,9 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
     <key>CFBundleIdentifier</key>
     <string>dev.oitan.focus-notch</string>
     <key>CFBundleExecutable</key>
-    <string>FocusNotch</string>
+    <string>MyFocusNow</string>
     <key>CFBundleName</key>
-    <string>Focus Notch</string>
+    <string>My Focus Now</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

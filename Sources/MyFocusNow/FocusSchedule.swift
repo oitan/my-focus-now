@@ -1,14 +1,5 @@
 import Foundation
 
-struct DailyFocus: Codable {
-    let task: String
-    let day: Date
-
-    func taskForToday(at now: Date, calendar: Calendar = .current) -> String? {
-        calendar.isDate(day, inSameDayAs: now) ? task : nil
-    }
-}
-
 struct FocusSchedule {
     static let interval: TimeInterval = 60
     static let bannerDuration: TimeInterval = 5

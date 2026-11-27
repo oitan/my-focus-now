@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "FocusNotch",
+    name: "MyFocusNow",
     platforms: [.macOS(.v14)],
     targets: [
-        .executableTarget(name: "FocusNotch"),
-        .testTarget(name: "FocusNotchTests", dependencies: ["FocusNotch"])
+        .executableTarget(name: "MyFocusNow"),
+        .testTarget(name: "MyFocusNowTests", dependencies: ["MyFocusNow"])
     ]
 )

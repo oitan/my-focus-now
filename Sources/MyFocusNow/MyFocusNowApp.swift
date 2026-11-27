@@ -2,11 +2,11 @@ import AppKit
 import SwiftUI
 
 @main
-struct FocusNotchApp: App {
+struct MyFocusNowApp: App {
     @NSApplicationDelegateAdaptor(FocusController.self) private var controller
 
     var body: some Scene {
-        MenuBarExtra("Focus Notch", systemImage: "scope") {
+        MenuBarExtra("My Focus Now", systemImage: "scope") {
             FocusMenu(controller: controller)
         }
         .menuBarExtraStyle(.window)
@@ -15,21 +15,26 @@ struct FocusNotchApp: App {
 
 @MainActor
 final class FocusController: NSObject, NSApplicationDelegate, ObservableObject {
-    @Published private(set) var task = ""
+    @Published private(set) var tasks = FocusTasks()
+    var task: String { tasks.active }
     @Published private(set) var paused = false
 
     private let defaults = UserDefaults.standard
     private let banner = NotchBanner()
     private var schedule = FocusSchedule()
     private var timer: Timer?
-    private var focus: DailyFocus?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         paused = defaults.bool(forKey: "paused")
-        if let data = defaults.data(forKey: "dailyFocus") {
-            focus = try? JSONDecoder().decode(DailyFocus.self, from: data)
+        if let data = defaults.data(forKey: "focusTasks"),
+           let saved = try? JSONDecoder().decode(FocusTasks.self, from: data) {
+            tasks = saved
+        } else if let data = defaults.data(forKey: "dailyFocus"),
+                  let previous = try? JSONDecoder().decode(PreviousFocus.self, from: data) {
+            tasks.active = previous.task
+            persistTasks()
+            defaults.removeObject(forKey: "dailyFocus")
         }
-        refreshToday()
         if !paused && !task.isEmpty {
             schedule.restart(at: ProcessInfo.processInfo.systemUptime)
         }
@@ -42,12 +47,10 @@ final class FocusController: NSObject, NSApplicationDelegate, ObservableObject {
     }
 
     func save(_ input: String) {
-        let cleaned = input.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        let cleaned = FocusTasks.normalized(input)
         guard !cleaned.isEmpty else { return }
-        let record = DailyFocus(task: String(cleaned.prefix(120)), day: Date())
-        focus = record
-        defaults.set(try? JSONEncoder().encode(record), forKey: "dailyFocus")
-        task = record.task
+        tasks.active = cleaned
+        persistTasks()
         if !paused {
             schedule.restart(at: ProcessInfo.processInfo.systemUptime)
             banner.show(task)
@@ -55,9 +58,23 @@ final class FocusController: NSObject, NSApplicationDelegate, ObservableObject {
     }
 
     func clear() {
-        focus = nil
-        defaults.removeObject(forKey: "dailyFocus")
-        refreshToday()
+        tasks.active = ""
+        finishChange()
+    }
+
+    func markDone() {
+        tasks.markDone(at: Date())
+        finishChange()
+    }
+
+    private func finishChange() {
+        persistTasks()
+        schedule.stop()
+        banner.hide()
+    }
+
+    private func persistTasks() {
+        defaults.set(try? JSONEncoder().encode(tasks), forKey: "focusTasks")
     }
 
     func togglePause() {
@@ -72,25 +89,17 @@ final class FocusController: NSObject, NSApplicationDelegate, ObservableObject {
     }
 
     func showNow() {
-        refreshToday()
         guard !task.isEmpty else { return }
         banner.show(task)
     }
 
     @objc private func tick() {
-        refreshToday()
         if schedule.isDue(at: ProcessInfo.processInfo.systemUptime) {
             banner.show(task)
         }
     }
+}
 
-    private func refreshToday() {
-        let current = focus?.taskForToday(at: Date()) ?? ""
-        guard current != task else { return }
-        task = current
-        if task.isEmpty {
-            schedule.stop()
-            banner.hide()
-        }
-    }
+private struct PreviousFocus: Decodable {
+    let task: String
 }
