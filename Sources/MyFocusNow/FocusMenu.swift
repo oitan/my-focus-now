@@ -21,6 +21,7 @@ struct FocusMenu: View {
                     Button(action: controller.showNow) {
                         Label("Show now", systemImage: "rectangle.topthird.inset.filled")
                     }
+                    .fixedSize(horizontal: true, vertical: false)
                     .disabled(controller.task.isEmpty)
                     .controlSize(.regular)
 
