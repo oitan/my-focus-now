@@ -43,10 +43,19 @@ Click the notch icon in the menu bar, enter your active task, and choose
 to add it to the **Completed** list and open the slot for your next task.
 The active task persists across app restarts and midnight.
 
-Use **Show now** to preview the banner or turn off the reminder switch to
+Use **Put Away** to clear the focus slot and save the task for later. Open
+the **Put Away** list and choose **Resume** to bring a task back. Resuming
+puts away any current task.
+
+Use the preview button to show the banner or turn off the reminder switch to
 pause it. Reminders that elapsed while asleep aren't replayed.
 
+Use **More → Check for Updates…** to check manually. The app also checks
+GitHub once every 24 hours while running. When a newer version is available,
+read its release notes and choose **Update Now**, **Later**, or
+**Skip This Version**. You can check manually for a skipped version.
+
 Tasks and settings are stored in macOS UserDefaults on this Mac.
-There is no account, network request, telemetry, or external database.
+There is no account, telemetry, or external database.
 
 Run `swift test` to check reminder cadence and local task state.

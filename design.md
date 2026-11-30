@@ -14,10 +14,15 @@ The expanded notch stays black around the physical cutout and picks up
 a subtle blue glow at the bottom.
 The menu bar uses the notch silhouette as a system template icon.
 
-The editor owns the center of the popover. Preview and Save sit in one
-row below it. A separate footer holds the reminder toggle. A More menu
-contains Clear and Quit. Mark done adds the active task to the local
-Completed list, accessible beneath the editor.
+The editor owns the center of the popover. Preview, Mark done, Put Away,
+and Save sit in one row below it. Command-Return saves focus from the
+editor. A separate footer holds the reminder toggle. A More menu
+contains Clear, Check for Updates, and Quit. An update prompt shows the
+release notes and offers Update Now, Later, and Skip This Version.
+Mark done adds the active task to Completed. Put Away saves the task for
+resuming from the list beneath the editor. Resuming puts away any active
+task first. Both lists expand below the header while the popover stays
+anchored to the menu bar icon.
 
 The attached reminder grows from the screen's top edge with upper curves
 that flare into the menu bar, continuous lower corners, and centered task text.

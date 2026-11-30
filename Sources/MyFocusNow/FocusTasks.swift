@@ -7,8 +7,37 @@ struct FocusTasks: Codable {
         let date: Date
     }
 
+    struct Saved: Codable, Identifiable {
+        let id: UUID
+        let task: String
+    }
+
     var active = ""
     private(set) var completed: [Completed] = []
+    private(set) var saved: [Saved] = []
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        active = try values.decode(String.self, forKey: .active)
+        completed = try values.decode([Completed].self, forKey: .completed)
+        saved = try values.decodeIfPresent([Saved].self, forKey: .saved) ?? []
+    }
+
+    mutating func putAway() {
+        guard !active.isEmpty else { return }
+        saved.insert(Saved(id: UUID(), task: active), at: 0)
+        active = ""
+    }
+
+    mutating func resume(_ id: UUID) -> Bool {
+        guard let index = saved.firstIndex(where: { $0.id == id }) else { return false }
+        let task = saved.remove(at: index)
+        putAway()
+        active = task.task
+        return true
+    }
 
     static func normalized(_ input: String) -> String {
         let text = input.split(whereSeparator: \.isWhitespace).joined(separator: " ")
