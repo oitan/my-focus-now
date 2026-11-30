@@ -7,7 +7,7 @@ tab opens just below the menu bar on the display with the pointer.
 
 The app icon pairs a soft white (#F7F5FF) notch silhouette with an azure
 to royal blue gradient (#388AFA to #1A40C7). The popover repeats the
-icon at the heading, extends cool light and dark surfaces to the native popover edge,
+icon at the heading, uses the native macOS material across the panel and arrow,
 and uses blue for the primary action, editor focus, and completion marks.
 System Rounded links the editor and heading to the 15-point banner text.
 The expanded notch stays black around the physical cutout and picks up
@@ -20,7 +20,8 @@ editor. A separate footer holds the reminder toggle. A More menu
 contains Clear, Check for Updates, and Quit. An update prompt shows the
 release notes and offers Update Now, Later, and Skip This Version.
 Mark done adds the active task to Completed. Put Away saves the task for
-resuming from the list beneath the editor. Resuming puts away any active
+resuming from the list beneath the editor. Remove deletes a saved task.
+Resuming puts away any active
 task first. Both lists expand below the header while the popover stays
 anchored to the menu bar icon.
 

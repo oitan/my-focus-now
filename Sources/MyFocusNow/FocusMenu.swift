@@ -103,7 +103,6 @@ struct FocusMenu: View {
         }
         .frame(width: 354)
         .fixedSize(horizontal: false, vertical: true)
-        .background(FocusTheme.surface(in: appearance))
         .tint(accent)
         .onAppear {
             draft = controller.task
@@ -247,6 +246,10 @@ struct FocusMenu: View {
                                 }
                                 .disabled(canSave)
                                 .help(canSave ? "Save or clear your draft first" : "Resume this task")
+                                Button("Remove", role: .destructive) {
+                                    controller.removeSaved(item.id)
+                                }
+                                .help("Remove this saved task")
                             }
                             .padding(9)
                             .background(accent.opacity(0.07), in: RoundedRectangle(cornerRadius: 9))

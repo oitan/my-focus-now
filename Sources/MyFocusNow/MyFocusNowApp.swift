@@ -125,6 +125,11 @@ final class FocusController: NSObject, NSApplicationDelegate, NSPopoverDelegate,
         startFocus()
     }
 
+    func removeSaved(_ id: UUID) {
+        tasks.removeSaved(id)
+        persistTasks()
+    }
+
     func save(_ input: String) {
         let cleaned = FocusTasks.normalized(input)
         guard !cleaned.isEmpty else { return }

@@ -39,6 +39,10 @@ struct FocusTasks: Codable {
         return true
     }
 
+    mutating func removeSaved(_ id: UUID) {
+        saved.removeAll { $0.id == id }
+    }
+
     static func normalized(_ input: String) -> String {
         let text = input.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         return String(text.prefix(120))

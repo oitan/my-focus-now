@@ -19,12 +19,6 @@ enum FocusTheme {
         appearance == .dark ? Color(red: 0.56, green: 0.73, blue: 1) : royal
     }
 
-    static func surface(in appearance: ColorScheme) -> Color {
-        appearance == .dark
-            ? Color(red: 0.07, green: 0.10, blue: 0.18)
-            : Color(red: 0.95, green: 0.97, blue: 1)
-    }
-
     static func editor(in appearance: ColorScheme) -> Color {
         appearance == .dark
             ? Color(red: 0.11, green: 0.16, blue: 0.27)

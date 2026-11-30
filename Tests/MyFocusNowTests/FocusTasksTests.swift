@@ -22,6 +22,23 @@ final class FocusTasksTests: XCTestCase {
         XCTAssertTrue(restored.completed.isEmpty)
     }
 
+    func testRemovePersistsOnlyTheSelectedSavedTaskDeletion() throws {
+        var tasks = FocusTasks()
+        tasks.active = "Keep"
+        tasks.putAway()
+        tasks.active = "Remove"
+        tasks.putAway()
+        let removed = try XCTUnwrap(tasks.saved.first)
+        tasks.active = "Current"
+
+        tasks.removeSaved(removed.id)
+
+        let data = try JSONEncoder().encode(tasks)
+        let restored = try JSONDecoder().decode(FocusTasks.self, from: data)
+        XCTAssertEqual(restored.saved.map(\.task), ["Keep"])
+        XCTAssertEqual(restored.active, "Current")
+    }
+
     func testReplacementAndCompletionPersistAsSeparateStates() throws {
         var tasks = FocusTasks()
         tasks.active = "First"
