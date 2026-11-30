@@ -14,14 +14,29 @@ the banner opens just below the menu bar on the display with your pointer.
 
 <img src="assets/screenshots/notch-reminder.png" width="240" alt="Expanded notch banner displaying Draft the project brief">
 
-## Run
+## Install
 
-Requires macOS 14 or later and Xcode command-line tools.
+Requires macOS 14 or later. The download supports Apple silicon and Intel Macs.
+
+1. Download [My Focus Now.dmg](https://github.com/oitan/my-focus-now/releases/latest/download/MyFocusNow.dmg). Sign in to GitHub with an account that has access to this repository.
+2. Open the disk image and drag **My Focus Now** onto the **Applications** shortcut.
+3. Open **My Focus Now** from Applications. Look for the notch icon in the menu bar.
+4. Eject the disk image.
+
+The app uses an ad hoc signature and has no Apple notarization. If macOS blocks
+the first launch, open **System Settings → Privacy & Security**, then choose
+**Open Anyway** for My Focus Now. See [Apple’s first-launch instructions](https://support.apple.com/en-us/102445).
+
+## Build from source
+
+Requires Xcode command-line tools.
 
 ```sh
 ./scripts/build-app.sh
 open "dist/My Focus Now.app"
 ```
+
+## Use
 
 Click the notch icon in the menu bar, enter your active task, and choose
 **Save focus**. Save a different task to replace it, or click **Mark done**
