@@ -18,7 +18,7 @@ the banner opens just below the menu bar on the display with your pointer.
 
 Requires macOS 14 or later. The download supports Apple silicon and Intel Macs.
 
-1. Download [My Focus Now.dmg](https://github.com/oitan/my-focus-now/releases/latest/download/MyFocusNow.dmg). Sign in to GitHub with an account that has access to this repository.
+1. Download [My Focus Now.dmg](https://github.com/oitan/my-focus-now/releases/latest/download/MyFocusNow.dmg).
 2. Open the disk image and drag **My Focus Now** onto the **Applications** shortcut.
 3. Open **My Focus Now** from Applications. Look for the notch icon in the menu bar.
 4. Eject the disk image.
