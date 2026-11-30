@@ -22,9 +22,9 @@ Completed list, accessible beneath the editor.
 The attached reminder grows from the screen's top edge with upper curves
 that flare into the menu bar, continuous lower corners, and centered task text.
 Its width follows the text
-within 28 points of either notch edge. It adds 40 points below the cutout,
-or 56 for tasks that need a second line. The floating reminder centers a single line and focus glyph
-as a group. Text beyond these limits truncates and stays editable in the
-menu bar. The banner takes no
+within 28 points of either notch edge. It adds at least 40 points below the
+cutout and grows to fit all wrapped task lines. The floating reminder centers
+a single line and focus glyph as a group and truncates text that exceeds its
+width. The banner takes no
 mouse or keyboard focus. It disappears after five seconds, with a
 short collapse when Reduce Motion is off.

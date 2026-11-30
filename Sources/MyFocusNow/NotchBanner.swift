@@ -50,9 +50,19 @@ final class NotchBanner {
         let textAllowance: CGFloat = attached ? BannerContent.attachedTextAllowance : 64
         let width = min(maximumWidth, max(minimumWidth, ceil(textWidth) + textAllowance))
         let inset = attached ? notchHeight : 0
+        let tabHeight: CGFloat
+        if attached {
+            let textView = NSHostingView(rootView: BannerContent.taskText(task)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: width - textAllowance))
+            textView.safeAreaRegions = []
+            tabHeight = max(40, ceil(textView.fittingSize.height) + 20)
+        } else {
+            tabHeight = 50
+        }
         let content = BannerContent(
             task: task, width: width, notchWidth: attached ? notchWidth : 0,
-            notchHeight: inset, wrapsTask: attached && ceil(textWidth) > width - textAllowance,
+            notchHeight: inset, tabHeight: tabHeight,
             presentation: presentation
         )
         let height = inset + content.tabHeight
@@ -104,13 +114,9 @@ private struct BannerContent: View {
     let width: CGFloat
     let notchWidth: CGFloat
     let notchHeight: CGFloat
-    let wrapsTask: Bool
+    let tabHeight: CGFloat
     @ObservedObject var presentation: BannerPresentation
 
-    var tabHeight: CGFloat {
-        if wrapsTask { return 56 }
-        return attached ? 40 : 50
-    }
     private var attached: Bool { notchHeight > 0 }
 
     var body: some View {
@@ -149,13 +155,22 @@ private struct BannerContent: View {
                     .frame(width: 15, height: 8)
                     .accessibilityHidden(true)
             }
-            Text(task)
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundStyle(FocusTheme.frost)
-                .lineLimit(wrapsTask ? 2 : 1)
-                .multilineTextAlignment(.center)
-                .truncationMode(.tail)
+            if attached {
+                Self.taskText(task)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Self.taskText(task)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
         }
+    }
+
+    static func taskText(_ task: String) -> some View {
+        Text(task)
+            .font(.system(size: 15, weight: .semibold, design: .rounded))
+            .foregroundStyle(FocusTheme.frost)
+            .multilineTextAlignment(.center)
     }
 }
 
