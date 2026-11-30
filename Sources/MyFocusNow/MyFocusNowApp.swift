@@ -26,6 +26,8 @@ final class FocusController: NSObject, NSApplicationDelegate, NSPopoverDelegate,
     var popoverWindow: NSWindow? { popover.contentViewController?.view.window }
     private var statusItem: NSStatusItem?
     private var popoverTopLeft: NSPoint?
+    private var localClickMonitor: Any?
+    private var globalClickMonitor: Any?
     private var schedule = FocusSchedule()
     private var timer: Timer?
 
@@ -74,6 +76,18 @@ final class FocusController: NSObject, NSApplicationDelegate, NSPopoverDelegate,
     }
 
     func popoverDidShow(_ notification: Notification) {
+        let mouseDownEvents: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+        localClickMonitor = NSEvent.addLocalMonitorForEvents(matching: mouseDownEvents) { [weak self] event in
+            if let self, let window = event.window,
+               window !== popoverWindow, window !== statusItem?.button?.window {
+                popover.performClose(nil)
+            }
+            return event
+        }
+        globalClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: mouseDownEvents) { [weak self] _ in
+            self?.popover.performClose(nil)
+        }
+
         guard let window = popover.contentViewController?.view.window,
               let button = statusItem?.button, let statusWindow = button.window,
               let screen = statusWindow.screen else { return }
@@ -94,6 +108,10 @@ final class FocusController: NSObject, NSApplicationDelegate, NSPopoverDelegate,
     }
 
     func popoverDidClose(_ notification: Notification) {
+        if let localClickMonitor { NSEvent.removeMonitor(localClickMonitor) }
+        if let globalClickMonitor { NSEvent.removeMonitor(globalClickMonitor) }
+        localClickMonitor = nil
+        globalClickMonitor = nil
         NotificationCenter.default.removeObserver(self, name: NSWindow.didResizeNotification, object: nil)
         NotificationCenter.default.removeObserver(self, name: NSWindow.didMoveNotification, object: nil)
         popoverTopLeft = nil
