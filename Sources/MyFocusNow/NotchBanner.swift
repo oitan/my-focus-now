@@ -39,17 +39,24 @@ final class NotchBanner {
 
         let attached = notchHeight > 0 && notchWidth > 0
         let top = attached ? screen.frame.maxY : screen.visibleFrame.maxY - 8
-        let maximumWidth = min(480, screen.frame.width - 32)
+        let maximumWidth = min(attached ? notchWidth + 56 : 480, screen.frame.width - 32)
+        let systemFont = NSFont.systemFont(ofSize: 15, weight: .semibold)
+        let roundedFont = systemFont.fontDescriptor.withDesign(.rounded)
+            .flatMap { NSFont(descriptor: $0, size: 15) } ?? systemFont
         let textWidth = (task as NSString).size(withAttributes: [
-            .font: NSFont.systemFont(ofSize: 15, weight: .semibold)
+            .font: roundedFont
         ]).width
-        let width = min(maximumWidth, max(240, notchWidth + 44, ceil(textWidth) + 64))
+        let minimumWidth = attached ? notchWidth + 16 : 240
+        let textAllowance: CGFloat = attached ? BannerContent.attachedTextAllowance : 64
+        let width = min(maximumWidth, max(minimumWidth, ceil(textWidth) + textAllowance))
         let inset = attached ? notchHeight : 0
-        let height = inset + 50
-        let hosting = NSHostingView(rootView: BannerContent(
+        let content = BannerContent(
             task: task, width: width, notchWidth: attached ? notchWidth : 0,
-            notchHeight: inset, presentation: presentation
-        ))
+            notchHeight: inset, wrapsTask: attached && ceil(textWidth) > width - textAllowance,
+            presentation: presentation
+        )
+        let height = inset + content.tabHeight
+        let hosting = NSHostingView(rootView: content)
         hosting.safeAreaRegions = []
         presentation.expanded = false
         panel.contentView = hosting
@@ -91,76 +98,98 @@ private final class BannerPresentation: ObservableObject {
 }
 
 private struct BannerContent: View {
+    static let attachedTextAllowance: CGFloat = 52
+
     let task: String
     let width: CGFloat
     let notchWidth: CGFloat
     let notchHeight: CGFloat
+    let wrapsTask: Bool
     @ObservedObject var presentation: BannerPresentation
+
+    var tabHeight: CGFloat {
+        if wrapsTask { return 56 }
+        return attached ? 40 : 50
+    }
+    private var attached: Bool { notchHeight > 0 }
 
     var body: some View {
         let expanded = presentation.expanded
-        VStack(spacing: 0) {
-            if notchHeight > 0 {
-                Rectangle()
-                    .fill(.black)
-                    .frame(width: notchWidth, height: notchHeight)
-            }
-            taskLine
-                .frame(width: width - 36, height: 50)
-                .opacity(expanded ? 1 : 0)
-                .frame(width: expanded ? width : notchWidth, height: expanded ? 50 : 0,
-                       alignment: .top)
-                .background {
-                    if notchHeight > 0 {
-                        NotchShoulders(stemWidth: notchWidth).fill(.black)
-                    } else {
-                        RoundedRectangle(cornerRadius: 18).fill(.black)
+        let upperRadius = expanded ? min(14, max(0, width - notchWidth) / 3) : 0
+        let lowerRadius: CGFloat = expanded ? 22 : 0
+        taskLine
+            .frame(width: width - (attached ? Self.attachedTextAllowance : 36), height: tabHeight)
+            .padding(.top, notchHeight)
+            .opacity(expanded ? 1 : 0)
+            .frame(width: expanded ? width : notchWidth,
+                   height: notchHeight + (expanded ? tabHeight : 0),
+                   alignment: .top)
+            .clipped()
+            .background {
+                if attached {
+                    ZStack {
+                        Color.black
+                        FocusTheme.expandingNotchGradient.opacity(expanded ? 1 : 0)
                     }
+                    .clipShape(ExpandingNotchShape(upperRadius: upperRadius,
+                                                   lowerRadius: lowerRadius))
+                } else {
+                    RoundedRectangle(cornerRadius: 18)
+                        .fill(FocusTheme.bannerGradient)
                 }
-                .clipped()
-        }
-        .frame(width: width, height: notchHeight + 50, alignment: .top)
+            }
+            .frame(width: width, height: notchHeight + tabHeight, alignment: .top)
     }
 
     private var taskLine: some View {
         HStack(spacing: 10) {
-            NotchIcon()
-                .fill(.white.opacity(0.8))
-                .frame(width: 15, height: 8)
-                .accessibilityHidden(true)
+            if !attached {
+                NotchIcon()
+                    .fill(FocusTheme.frost)
+                    .frame(width: 15, height: 8)
+                    .accessibilityHidden(true)
+            }
             Text(task)
                 .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundStyle(Color(red: 0.97, green: 0.96, blue: 1))
-                .lineLimit(1)
+                .foregroundStyle(FocusTheme.frost)
+                .lineLimit(wrapsTask ? 2 : 1)
+                .multilineTextAlignment(.center)
                 .truncationMode(.tail)
         }
     }
 }
 
-private struct NotchShoulders: Shape {
-    let stemWidth: CGFloat
+private struct ExpandingNotchShape: Shape {
+    var upperRadius: CGFloat
+    var lowerRadius: CGFloat
+
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(upperRadius, lowerRadius) }
+        set { (upperRadius, lowerRadius) = (newValue.first, newValue.second) }
+    }
 
     func path(in rect: CGRect) -> Path {
-        let round = min(18, rect.height / 2, rect.width / 4)
-        let shoulder = max(0, (rect.width - stemWidth) / 2)
-        let shoulderHeight = min(12, round)
-        return Path { path in
-            path.move(to: CGPoint(x: shoulder, y: 0))
-            path.addLine(to: CGPoint(x: rect.width - shoulder, y: 0))
-            path.addCurve(to: CGPoint(x: rect.width, y: shoulderHeight),
-                          control1: CGPoint(x: rect.width - shoulder / 3, y: 0),
-                          control2: CGPoint(x: rect.width, y: shoulderHeight / 3))
-            path.addLine(to: CGPoint(x: rect.width, y: rect.height - round))
-            path.addQuadCurve(to: CGPoint(x: rect.width - round, y: rect.height),
-                              control: CGPoint(x: rect.width, y: rect.height))
-            path.addLine(to: CGPoint(x: round, y: rect.height))
-            path.addQuadCurve(to: CGPoint(x: 0, y: rect.height - round),
-                              control: CGPoint(x: 0, y: rect.height))
-            path.addLine(to: CGPoint(x: 0, y: shoulderHeight))
-            path.addCurve(to: CGPoint(x: shoulder, y: 0),
-                          control1: CGPoint(x: 0, y: shoulderHeight / 3),
-                          control2: CGPoint(x: shoulder / 3, y: 0))
-            path.closeSubpath()
+        let radius = min(upperRadius, rect.width / 4, rect.height / 2)
+        let body = rect.insetBy(dx: radius, dy: 0)
+        let lowerBody = UnevenRoundedRectangle(
+            bottomLeadingRadius: lowerRadius,
+            bottomTrailingRadius: lowerRadius,
+            style: .continuous
+        ).path(in: body)
+
+        guard radius > 0 else { return lowerBody }
+        let join = Path { lip in
+            lip.move(to: CGPoint(x: rect.minX, y: rect.minY))
+            lip.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+            lip.addCurve(to: CGPoint(x: body.maxX, y: rect.minY + radius),
+                         control1: CGPoint(x: rect.maxX - radius * 0.72, y: rect.minY),
+                         control2: CGPoint(x: body.maxX, y: rect.minY + radius * 0.28))
+            lip.addLine(to: CGPoint(x: body.minX, y: rect.minY + radius))
+            lip.addCurve(to: CGPoint(x: rect.minX, y: rect.minY),
+                         control1: CGPoint(x: body.minX, y: rect.minY + radius * 0.28),
+                         control2: CGPoint(x: rect.minX + radius * 0.72, y: rect.minY))
+            lip.closeSubpath()
         }
+        return lowerBody.union(join)
     }
 }

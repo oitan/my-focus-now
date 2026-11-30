@@ -3,9 +3,12 @@ import SwiftUI
 
 struct FocusMenu: View {
     @ObservedObject var controller: FocusController
+    @Environment(\.colorScheme) private var appearance
     @State private var draft = ""
     @State private var showCompleted = false
     @FocusState private var editing: Bool
+
+    private var accent: Color { FocusTheme.accent(in: appearance) }
 
     private var canSave: Bool {
         let task = FocusTasks.normalized(draft)
@@ -36,7 +39,7 @@ struct FocusMenu: View {
 
                     Button("Save focus", action: save)
                         .buttonStyle(.borderedProminent)
-                        .tint(.gray)
+                        .tint(FocusTheme.royal)
                         .disabled(!canSave)
                 }
             }
@@ -44,7 +47,7 @@ struct FocusMenu: View {
             .padding(.top, 20)
             .padding(.bottom, 17)
 
-            Divider()
+            separator
 
             VStack(spacing: 0) {
                 Button {
@@ -53,6 +56,7 @@ struct FocusMenu: View {
                     HStack {
                         Image(systemName: showCompleted ? "chevron.down" : "chevron.right")
                             .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(accent)
                             .frame(width: 10)
                             .accessibilityHidden(true)
                         Text("Completed")
@@ -72,12 +76,17 @@ struct FocusMenu: View {
                 }
             }
 
-            Divider()
+            separator
 
             HStack {
-                Label("Remind me every minute", systemImage: "bell")
-                    .font(.system(size: 12, weight: .medium))
-                    .accessibilityHidden(true)
+                Label {
+                    Text("Remind me every minute")
+                } icon: {
+                    Image(systemName: "bell")
+                        .foregroundStyle(accent)
+                }
+                .font(.system(size: 12, weight: .medium))
+                .accessibilityHidden(true)
                 Spacer()
                 Toggle("Remind me every minute", isOn: Binding(
                     get: { !controller.paused },
@@ -87,14 +96,16 @@ struct FocusMenu: View {
                 ))
                 .labelsHidden()
                 .toggleStyle(.switch)
-                .tint(.gray)
+                .tint(FocusTheme.royal)
                 .controlSize(.small)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 13)
-            .background(.primary.opacity(0.035))
+            .background(accent.opacity(0.06))
         }
         .frame(width: 354)
+        .background(FocusTheme.surface(in: appearance))
+        .tint(accent)
         .onAppear {
             draft = controller.task
             editing = draft.isEmpty
@@ -104,8 +115,20 @@ struct FocusMenu: View {
         }
     }
 
+    private var separator: some View {
+        Rectangle()
+            .fill(accent.opacity(0.15))
+            .frame(height: 1)
+    }
+
     private var header: some View {
-        HStack {
+        HStack(spacing: 10) {
+            NotchIcon()
+                .fill(FocusTheme.frost)
+                .frame(width: 17, height: 8.5)
+                .frame(width: 32, height: 32)
+                .background(FocusTheme.logoGradient, in: RoundedRectangle(cornerRadius: 8))
+                .accessibilityHidden(true)
             Text("My Focus Now")
                 .font(.system(size: 23, weight: .semibold, design: .rounded))
                 .tracking(-0.65)
@@ -124,7 +147,7 @@ struct FocusMenu: View {
             } label: {
                 Image(systemName: "ellipsis.circle")
                     .font(.system(size: 17))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(accent)
                     .frame(width: 28, height: 28)
             }
             .menuIndicator(.hidden)
@@ -144,11 +167,12 @@ struct FocusMenu: View {
             .accessibilityLabel("Active focus task")
             .padding(14)
             .frame(minHeight: 78, alignment: .topLeading)
-            .background(.primary.opacity(0.045),
+            .background(FocusTheme.editor(in: appearance),
                         in: RoundedRectangle(cornerRadius: 13))
             .overlay {
                 RoundedRectangle(cornerRadius: 13)
-                    .strokeBorder(.primary.opacity(editing ? 0.35 : 0.12))
+                    .strokeBorder(accent.opacity(editing ? 0.85 : 0.20),
+                                  lineWidth: editing ? 2 : 1)
                     .allowsHitTesting(false)
             }
     }
@@ -164,15 +188,22 @@ struct FocusMenu: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 10) {
                         ForEach(controller.tasks.completed) { item in
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(item.task)
-                                    .font(.system(size: 13, weight: .medium))
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Text(item.date.formatted(date: .abbreviated, time: .shortened))
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                            HStack(alignment: .top, spacing: 8) {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundStyle(accent)
+                                    .accessibilityHidden(true)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(item.task)
+                                        .font(.system(size: 13, weight: .medium, design: .rounded))
+                                        .fixedSize(horizontal: false, vertical: true)
+                                    Text(item.date.formatted(date: .abbreviated, time: .shortened))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(9)
+                            .background(accent.opacity(0.07), in: RoundedRectangle(cornerRadius: 9))
                         }
                     }
                     .padding(.trailing, 8)
