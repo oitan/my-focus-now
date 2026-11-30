@@ -4,6 +4,16 @@ A macOS menu bar app for one task at a time. Once a minute, a five-second
 banner expands from the camera notch. If no notched display is connected,
 the banner opens just below the menu bar on the display with your pointer.
 
+## Screenshots
+
+**Menu bar popover**
+
+<img src="assets/screenshots/focus-popover.png" width="356" alt="My Focus Now popover showing the task Draft the project brief, task controls, and the reminder toggle">
+
+**Expanded notch reminder**
+
+<img src="assets/screenshots/notch-reminder.png" width="240" alt="Expanded notch banner displaying Draft the project brief">
+
 ## Run
 
 Requires macOS 14 or later and Xcode command-line tools.
