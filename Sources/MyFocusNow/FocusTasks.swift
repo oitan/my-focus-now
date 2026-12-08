@@ -43,6 +43,12 @@ struct FocusTasks: Codable {
         saved.removeAll { $0.id == id }
     }
 
+    mutating func markSavedDone(_ id: UUID, at date: Date) {
+        guard let index = saved.firstIndex(where: { $0.id == id }) else { return }
+        let item = saved.remove(at: index)
+        completed.insert(Completed(id: item.id, task: item.task, date: date), at: 0)
+    }
+
     static func normalized(_ input: String) -> String {
         let text = input.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         return String(text.prefix(120))

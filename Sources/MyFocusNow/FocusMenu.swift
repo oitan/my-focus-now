@@ -246,6 +246,14 @@ struct FocusMenu: View {
                                 }
                                 .disabled(canSave)
                                 .help(canSave ? "Save or clear your draft first" : "Resume this task")
+                                Button {
+                                    controller.markSavedDone(item.id)
+                                } label: {
+                                    Label("Mark done", systemImage: "checkmark")
+                                        .labelStyle(.iconOnly)
+                                }
+                                .fixedSize()
+                                .help("Mark done")
                                 Button("Remove", role: .destructive) {
                                     controller.removeSaved(item.id)
                                 }

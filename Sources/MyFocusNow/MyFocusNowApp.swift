@@ -157,6 +157,11 @@ final class FocusController: NSObject, NSApplicationDelegate, NSPopoverDelegate,
         startFocus()
     }
 
+    func markSavedDone(_ id: UUID) {
+        tasks.markSavedDone(id, at: Date())
+        persistTasks()
+    }
+
     func removeSaved(_ id: UUID) {
         tasks.removeSaved(id)
         persistTasks()

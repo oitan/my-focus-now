@@ -39,6 +39,25 @@ final class FocusTasksTests: XCTestCase {
         XCTAssertEqual(restored.active, "Current")
     }
 
+    func testMarkSavedDoneCompletesOnlyTheSelectedTask() throws {
+        var tasks = FocusTasks()
+        tasks.active = "Keep"
+        tasks.putAway()
+        tasks.active = "Finish"
+        tasks.putAway()
+        let item = try XCTUnwrap(tasks.saved.first)
+        tasks.active = "Current"
+        let date = Date(timeIntervalSince1970: 1_800_000_000)
+
+        tasks.markSavedDone(item.id, at: date)
+        tasks.markSavedDone(item.id, at: date)
+
+        XCTAssertEqual(tasks.active, "Current")
+        XCTAssertEqual(tasks.saved.map(\.task), ["Keep"])
+        XCTAssertEqual(tasks.completed.map(\.task), ["Finish"])
+        XCTAssertEqual(tasks.completed.first?.date, date)
+    }
+
     func testReplacementAndCompletionPersistAsSeparateStates() throws {
         var tasks = FocusTasks()
         tasks.active = "First"
