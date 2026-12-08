@@ -9,6 +9,7 @@ struct FocusMenu: View {
     @Environment(\.colorScheme) private var appearance
     @State private var draft = ""
     @State private var expandedSection: TaskSection?
+    @State private var savedTasksHeight: CGFloat = 168
     @State private var saveKeyMonitor: Any?
     @FocusState private var editing: Bool
 
@@ -25,10 +26,7 @@ struct FocusMenu: View {
                 header
                 editor
                 HStack {
-                    Button(action: controller.showNow) {
-                        Label("Show now", systemImage: "rectangle.topthird.inset.filled")
-                            .labelStyle(.iconOnly)
-                    }
+                    Button("Show", action: controller.showNow)
                     .fixedSize(horizontal: true, vertical: false)
                     .disabled(controller.task.isEmpty)
                     .controlSize(.regular)
@@ -51,11 +49,11 @@ struct FocusMenu: View {
 
                     Spacer()
 
-                    Button("Save focus", action: save)
+                    Button("Save", action: save)
                         .buttonStyle(.borderedProminent)
                         .tint(FocusTheme.royal)
                         .disabled(!canSave)
-                        .help("Save focus (Command-Return)")
+                        .help("Save (Command-Return)")
                 }
             }
             .padding(.horizontal, 20)
@@ -232,18 +230,22 @@ struct FocusMenu: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 ScrollView {
-                    LazyVStack(spacing: 10) {
+                    VStack(spacing: 10) {
                         ForEach(controller.tasks.saved) { item in
                             HStack(spacing: 8) {
                                 Text(item.task)
                                     .font(.system(size: 13, weight: .medium, design: .rounded))
                                     .fixedSize(horizontal: false, vertical: true)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                Button("Resume") {
+                                Button {
                                     controller.resume(item.id)
                                     draft = controller.task
                                     editing = false
+                                } label: {
+                                    Label("Resume", systemImage: "play.fill")
+                                        .labelStyle(.iconOnly)
                                 }
+                                .fixedSize()
                                 .disabled(canSave)
                                 .help(canSave ? "Save or clear your draft first" : "Resume this task")
                                 Button {
@@ -254,9 +256,13 @@ struct FocusMenu: View {
                                 }
                                 .fixedSize()
                                 .help("Mark done")
-                                Button("Remove", role: .destructive) {
+                                Button(role: .destructive) {
                                     controller.removeSaved(item.id)
+                                } label: {
+                                    Label("Remove", systemImage: "xmark")
+                                        .labelStyle(.iconOnly)
                                 }
+                                .fixedSize()
                                 .help("Remove this saved task")
                             }
                             .padding(9)
@@ -264,8 +270,13 @@ struct FocusMenu: View {
                         }
                     }
                     .padding(.trailing, 8)
+                    .onGeometryChange(for: CGFloat.self) { geometry in
+                        min(ceil(geometry.size.height), 168)
+                    } action: { height in
+                        savedTasksHeight = height
+                    }
                 }
-                .frame(height: min(CGFloat(controller.tasks.saved.count) * 56, 168))
+                .frame(height: savedTasksHeight)
             }
         }
     }
