@@ -152,6 +152,13 @@ final class FocusController: NSObject, NSApplicationDelegate, NSPopoverDelegate,
         finishChange()
     }
 
+    func addSaved(_ input: String) {
+        let task = FocusTasks.normalized(input)
+        guard !task.isEmpty else { return }
+        tasks.addSaved(task)
+        persistTasks()
+    }
+
     func resume(_ id: UUID) {
         guard tasks.resume(id) else { return }
         startFocus()

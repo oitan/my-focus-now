@@ -26,9 +26,13 @@ struct FocusTasks: Codable {
     }
 
     mutating func putAway() {
-        guard !active.isEmpty else { return }
-        saved.insert(Saved(id: UUID(), task: active), at: 0)
+        addSaved(active)
         active = ""
+    }
+
+    mutating func addSaved(_ task: String) {
+        guard !task.isEmpty else { return }
+        saved.insert(Saved(id: UUID(), task: task), at: 0)
     }
 
     mutating func resume(_ id: UUID) -> Bool {

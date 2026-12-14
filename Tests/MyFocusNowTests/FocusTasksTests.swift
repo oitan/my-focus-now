@@ -3,6 +3,22 @@ import XCTest
 @testable import MyFocusNow
 
 final class FocusTasksTests: XCTestCase {
+    func testAddSavedPersistsAtTopWithoutChangingActiveTask() throws {
+        var tasks = FocusTasks()
+        tasks.active = "Earlier"
+        tasks.putAway()
+        tasks.active = "Current"
+
+        tasks.addSaved("New task")
+        tasks.addSaved("")
+
+        let data = try JSONEncoder().encode(tasks)
+        let restored = try JSONDecoder().decode(FocusTasks.self, from: data)
+        XCTAssertEqual(restored.active, "Current")
+        XCTAssertEqual(restored.saved.map(\.task), ["New task", "Earlier"])
+        XCTAssertTrue(restored.completed.isEmpty)
+    }
+
     func testResumeSwapsActiveTaskAndPersistsSavedTask() throws {
         let oldData = Data(#"{"active":"First","completed":[]}"#.utf8)
         var tasks = try JSONDecoder().decode(FocusTasks.self, from: oldData)

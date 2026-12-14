@@ -8,6 +8,7 @@ struct FocusMenu: View {
     @ObservedObject var updater: AppUpdater
     @Environment(\.colorScheme) private var appearance
     @State private var draft = ""
+    @State private var savedDraft = ""
     @State private var expandedSection: TaskSection?
     @State private var savedTasksHeight: CGFloat = 168
     @State private var saveKeyMonitor: Any?
@@ -19,6 +20,8 @@ struct FocusMenu: View {
         let task = FocusTasks.normalized(draft)
         return !task.isEmpty && task != controller.task
     }
+
+    private var canAddSaved: Bool { !FocusTasks.normalized(savedDraft).isEmpty }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -63,7 +66,16 @@ struct FocusMenu: View {
             separator
 
             taskSection("Put Away", section: .saved) {
-                savedTasks
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 8) {
+                        TextField("New saved task", text: $savedDraft)
+                            .textFieldStyle(.roundedBorder)
+                            .onSubmit(addSaved)
+                        Button("Add", action: addSaved)
+                            .disabled(!canAddSaved)
+                    }
+                    savedTasks
+                }
             }
 
             separator
@@ -322,5 +334,11 @@ struct FocusMenu: View {
         controller.save(draft)
         draft = controller.task
         editing = false
+    }
+
+    private func addSaved() {
+        guard canAddSaved else { return }
+        controller.addSaved(savedDraft)
+        savedDraft = ""
     }
 }
